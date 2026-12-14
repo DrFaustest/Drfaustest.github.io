@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#142821">
+<meta name="description" content="An interactive Plinko-style board shows how language models turn clues into scores for the next token.">
+<title>Understanding AI Cleanly | Scott Faust</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:light;--ink:#142821;--soft:#476258;--paper:#f4f3e9;--lift:#fffdf5;--edge:#cbd5c3;--orange:#b34d21;--mint:#ccf30e}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.55 system-ui,sans-serif}main,header{width:min(1060px,calc(100% - 2rem));margin:auto}header{display:flex;justify-content:space-between;gap:1rem;padding:1.05rem 0;border-bottom:1px solid var(--edge)}a{color:inherit;text-underline-offset:.22em}h1,h2,h3,p{margin:0}h1{font-size:clamp(2.65rem,8vw,5.6rem);letter-spacing:-.075em;line-height:.95;max-width:11ch}h2{font-size:1.45rem;letter-spacing:-.035em}.intro{display:grid;grid-template-columns:1.2fr 1fr;align-items:end;gap:1.4rem;padding:2.15rem 0 1.7rem}.tag{font-size:.76rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--soft);margin-bottom:.5rem}.lead{max-width:43ch;font-size:1.1rem}.machine{display:grid;grid-template-columns:minmax(235px,1fr) minmax(0,1.8fr);border:1px solid var(--edge);border-radius:1.25rem;overflow:hidden;background:var(--lift)}.control{padding:1.3rem}.prompts{display:grid;gap:.45rem;margin:1rem 0}.prompts button,.actions button{font:inherit;min-height:44px;border:1px solid #879b8e;border-radius:.6rem;padding:.45rem .7rem;cursor:pointer;background:var(--lift);color:var(--ink)}.prompts button{text-align:left}.prompts button[aria-pressed=true]{background:#dae8d8;border:2px solid #34604b;padding:calc(.45rem - 1px) calc(.7rem - 1px);font-weight:750}.actions{display:flex;gap:.45rem;flex-wrap:wrap}.actions .go{background:var(--mint);border-color:#4a5d00;font-weight:800}.actions button:disabled{opacity:.48;cursor:default}button:focus-visible,a:focus-visible{outline:3px solid #b34d21;outline-offset:3px}.readout{padding:.85rem;background:#eff2e6;border-radius:.7rem;margin-top:.8rem}.sentence{font-size:1.15rem;font-weight:750;min-height:2.1em}.picked{color:#8a3514}.hint{color:var(--soft);font-size:.92rem;margin-top:.4rem}.board{background:#172f28;color:#f3f8ed;padding:1rem;min-width:0}.board-top{display:flex;justify-content:space-between;gap:.4rem;align-items:baseline;font-size:.86rem}.board-top p{color:#c6d9c8}svg{display:block;width:100%;height:auto;max-height:330px}.wire{stroke:#7da091;stroke-width:2;opacity:.27}.wire.lit{stroke:#d2f36f;opacity:.75}.peg{fill:#f6a16b;stroke:#431f18;stroke-width:1.5}.node{fill:#b6cdbf}.charge{stroke:#e2f797;stroke-width:2;fill:#cffa21}.stage-label{fill:#d3e3d1;font:700 15px system-ui}.paper-score{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem}.bin{padding:.5rem;border:1px solid #698177;border-radius:.55rem;text-align:center;min-width:0;font-size:.87rem}.bin.chosen{border:2px solid #d8ff5c;padding:calc(.5rem - 1px)}.meter{height:.35rem;background:#36544a;border-radius:.2rem;margin:.22rem 0;overflow:hidden}.meter i{display:block;height:100%;background:#d8ff5c;width:0}.board-note{font-size:.8rem;color:#c6d9c8;margin-top:.55rem}.learn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:1.3rem 0}.learn section{border-top:2px solid #82a08e;padding:.65rem 0}.learn h3{margin-bottom:.3rem}.takeaway{padding:1.15rem;background:#e1eadb;border-radius:.85rem;margin:0 0 1.4rem}.takeaway p{margin-top:.35rem}footer{font-size:.9rem;color:var(--soft);padding-bottom:1.3rem}@media(max-width:690px){.intro,.machine,.learn{grid-template-columns:1fr}.intro{gap:.9rem}.control{padding:1rem}.board{padding:.7rem}.learn{gap:.45rem}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header><a href="index.html">← Scott Faust’s portfolio</a><a href="#learn-title">How it works</a></header>
+<main>
+<div class="intro"><div><p class="tag">An interactive lesson</p><h1>Understanding AI Cleanly</h1></div><p class="lead">Can a Plinko board show how AI finishes a sentence? Pick a prompt and watch a whole pattern of signals move through the same board.</p></div>
+<section class="machine" aria-labelledby="demo-title">
+<div class="control"><p class="tag">Try it yourself</p><h2 id="demo-title">Change the words, not the board.</h2>
+<div class="prompts" role="group" aria-label="Choose a prompt">
+<button type="button" data-prompt="0" aria-pressed="true">At the zoo, I saw a</button><button type="button" data-prompt="1" aria-pressed="false">At home, I fed my</button><button type="button" data-prompt="2" aria-pressed="false">On the farm, I saw a</button>
+</div>
+<div class="actions"><button type="button" class="go" id="play">Drop the signals</button><button type="button" id="step">Step one row</button><button type="button" id="reset">Reset</button></div>
+<div class="readout"><p class="sentence" id="sentence">At the zoo, I saw a …</p><p class="hint" role="status" id="status">Pick a prompt, then drop the signals.</p></div>
+<noscript><p>The interactive board needs JavaScript. You can read how it works below.</p></noscript>
+</div>
+<div class="board">
+<div class="board-top"><strong>The same pegs every time</strong><p id="round">Round 1 of 2</p></div>
+<svg id="field" viewBox="0 0 500 302" role="img" aria-labelledby="board-title board-desc"><title id="board-title">Three rows of triangular pegs</title><desc id="board-desc">Bright paths and circles depict a toy model combining signals. Candidate scores are listed below.</desc></svg>
+<div class="paper-score" id="bins" aria-label="Possible next tokens and scores"></div>
+<p class="board-note">The percentages come from this toy board, not a real chatbot.</p>
+</div>
+</section>
+<h2 id="learn-title" style="margin-top:1.25rem">What the board shows</h2>
+<div class="learn">
+<section><h3>1. Words become clues</h3><p>A model splits text into pieces called tokens. A token can be a word, part of a word, or punctuation. The toy board starts with number patterns that stand in for your prompt.</p></section>
+<section><h3>2. Layers mix the clues</h3><p>Triangle angles stand for weights: numbers the model learned during training. The angles stay fixed here. Each row combines signals from several paths, not just one ball bouncing down one path.</p></section>
+<section><h3>3. Score, add, repeat</h3><p>The final bins show possible next tokens. This demo picks the highest score. Some models sample from the scores instead. Then the chosen token becomes part of the prompt for the next round.</p></section>
+</div>
+<aside class="takeaway"><h3>We know the rules. Why is the answer still hard to explain?</h3><p>We can inspect the math and the numbers at every layer. But in a real model, many signals work together, and a single signal can matter in different ways. It’s often hard to pin an answer on one clue. Real models also use attention, which changes how much they use different parts of the text. The fixed pegs here illustrate learned weights, not attention or every part of a real model.</p></aside>
+<footer>An educational toy model. No accounts, collected prompts, or live AI service.</footer>
+</main>
+<script>
+"use strict";
+const prompts=["At the zoo, I saw a","At home, I fed my","On the farm, I saw a"];
+const seed=[[1.2,.22,.12],[.14,1.25,.18],[.12,.17,1.21]];
+const mix=[[[.83,.18,.14],[.24,.91,.12],[.16,.12,.88]],[[.89,.19,.14],[.18,.9,.19],[.2,.15,.92]],[[.91,.2,.12],[.15,.9,.2],[.12,.18,.91]]];
+const first=["tiger","cat","cow"], endings=["today",".","outside"];
+const second=[[.85,.16,.17],[.13,.87,.18],[.17,.22,.91]];
+const ns="http://www.w3.org/2000/svg", xs=[132,286,434], ys=[25,90,155,220,284];
+const el=id=>document.getElementById(id), field=el("field");
+const reduce=window.matchMedia("(prefers-reduced-motion: reduce)");
+let selected=0,round=0,stage=0,chosen=[],timer=null,signals=[];
+const mul=(m,v)=>m.map(row=>row.reduce((sum,w,i)=>sum+w*v[i],0));
+const soft=v=>{const x=v.map(n=>Math.exp(n*3)),s=x.reduce((a,b)=>a+b,0);return x.map(n=>100*n/s)};
+function compute(input,r,prev){let v=(r===0?seed[input]:seed[input].map((n,i)=>.23*n+.82*second[prev][i])).slice();const out=[v];for(const m of mix){v=mul(m,v);out.push(v)}out.push(v.slice());return out}
+function make(type,attrs,word){const n=document.createElementNS(ns,type);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));if(word)n.textContent=word;return n}
+function render(){
+ field.querySelector("g")?.remove();const g=make("g",{});
+ for(let l=0;l<4;l++)for(let i=0;i<3;i++)for(let j=0;j<3;j++){
+  if(l===3&&i!==j)continue;const w=l<3?mix[l][j][i]:1;
+  const line=make("line",{x1:xs[i],x2:xs[j],y1:ys[l],y2:ys[l+1],class:"wire"+(stage>l?" lit":""),"stroke-opacity":w});
+  if(stage>l)line.style.opacity=String(Math.min(.95,.13+signals[l][i]*w*.62));g.append(line);
+ }
+ for(let l=0;l<5;l++){g.append(make("text",{x:4,y:ys[l]+5,class:"stage-label"},["Prompt","Layer 1","Layer 2","Layer 3","Scores"][l]));
+  for(let i=0;i<3;i++){
+   if(l>0&&l<4){const angle=(mix[l-1][i][i]-.86)*290+(i-1)*13;g.append(make("polygon",{points:"0,-14 15,12 -15,12",transform:"translate("+xs[i]+" "+ys[l]+") rotate("+angle+")",class:"peg"}))}
+   else g.append(make("circle",{cx:xs[i],cy:ys[l],r:5,class:"node"}));
+   if(l<=stage&&(stage>0||l===0))g.append(make("circle",{cx:xs[i],cy:ys[l]+(l>0&&l<4?14:0),r:3+Math.min(11,signals[l][i]*7),class:"charge"}));
+  }
+ }field.append(g);
+ const tokens=round===0?first:endings, p=stage===4?soft(signals[4]):null;
+ el("bins").replaceChildren(...tokens.map((t,i)=>{const d=document.createElement("div");d.className="bin"+(p&&chosen[round]===i?" chosen":"");const label=document.createElement("strong");label.textContent=t;const pct=document.createElement("div");pct.textContent=p?p[i].toFixed(1)+"%":"—";const bar=document.createElement("div");bar.className="meter";bar.setAttribute("aria-hidden","true");const fill=document.createElement("i");if(p)fill.style.width=p[i]+"%";bar.append(fill);d.append(label,bar,pct);if(p&&chosen[round]===i){const win=document.createElement("small");win.textContent="Picked";d.append(win)}return d}));
+ el("round").textContent="Round "+(round+1)+" of 2";
+ const line=el("sentence");line.textContent=prompts[selected];if(chosen.length){const answer=document.createElement("span");answer.className="picked";answer.textContent=" "+first[chosen[0]]+(chosen.length>1?(endings[chosen[1]]==="."?".":" "+endings[chosen[1]]):"");line.append(answer)}if(chosen.length<2)line.append(" …");
+ el("play").textContent=stage===4&&round===0?"Drop again":stage===4?"Done":"Drop the signals";
+ el("play").disabled=timer!==null||(stage===4&&round===1);
+ el("step").disabled=timer!==null||(stage===4&&round===1);
+ el("step").textContent=stage===4&&round===0?"Start next round":"Step one row";
+}
+function reset(i=selected){if(timer!==null){clearInterval(timer);timer=null}selected=i;round=0;stage=0;chosen=[];signals=compute(selected,0,0);document.querySelectorAll("[data-prompt]").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.prompt)===selected)));el("status").textContent="Same board. New starting signals. Ready to drop.";render()}
+function advance(){
+ if(stage===4){if(round===1)return;round=1;stage=0;signals=compute(selected,1,chosen[0]);el("status").textContent="The new token is part of the prompt. The pegs still don’t move.";render();return}
+ stage++;
+ if(stage===4){const p=signals[4],i=p.indexOf(Math.max(...p));chosen[round]=i;el("status").textContent="Picked “"+(round===0?first:endings)[i]+"” because it had the highest score."+(!round?" Drop again to predict the next token.":" Try a different prompt and compare.");}
+ else el("status").textContent="Layer "+stage+" mixed the incoming signals.";
+ render();
+}
+el("reset").addEventListener("click",()=>reset());
+el("step").addEventListener("click",advance);
+el("play").addEventListener("click",()=>{if(stage===4)advance();if(reduce.matches){while(stage<4)advance();return}if(timer!==null)return;timer=setInterval(()=>{advance();if(stage===4){clearInterval(timer);timer=null;render()}},420);render()});
+document.querySelectorAll("[data-prompt]").forEach(b=>b.addEventListener("click",()=>reset(Number(b.dataset.prompt))));
+reset(0);
+</script>
+</body>
+</html>
